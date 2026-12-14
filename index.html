@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f6fed">
+<title>班级积分管理</title>
+<style>
+:root{
+  --blue:#2f6fed; --blue-d:#1e56cc; --blue-l:#eaf1ff; --blue-soft:#f2f7ff;
+  --text:#16233c; --muted:#6b7a90; --line:#e3ebf7; --bg:#f4f8ff;
+  --green:#22c55e; --green-d:#15803d; --red:#f4524d; --red-d:#d93b36;
+  --shadow:0 6px 20px rgba(35,84,171,.08);
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--text);
+  background:linear-gradient(165deg,#f8fbff 0%,#eaf2ff 55%,#f3f8ff 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3{margin:0}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.wrap{max-width:1560px;margin:0 auto;padding:0 20px 110px}
+
+/* ---------- 通用按钮 ---------- */
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--blue-d)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--blue-d);border:1px solid #d8e5fb}
+.btn.ghost:hover{background:var(--blue-l)}
+.btn.warn{background:#f59e0b}
+.btn.warn:hover{background:#d98706}
+.btn.danger{background:var(--red)}
+.btn.danger:hover{background:var(--red-d)}
+.btn.wide{display:block;width:100%;margin:8px 0}
+.link{border:0;background:none;color:var(--blue);cursor:pointer;padding:6px;font-size:13px}
+.link:hover{text-decoration:underline}
+
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:0;background:#fbfdff;transition:.15s}
+.inp:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+textarea.inp{resize:vertical;line-height:1.6}
+
+/* ---------- 登录 / 设置密码 ---------- */
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate-card{background:#fff;border-radius:22px;padding:34px 28px 28px;width:min(390px,100%);box-shadow:0 22px 55px rgba(35,84,171,.15);text-align:center}
+.gate-logo{font-size:44px;line-height:1}
+.gate-card h1{font-size:21px;font-weight:800;margin:12px 0 6px;letter-spacing:.5px}
+.gate-sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+#gateForm{display:grid;gap:10px;text-align:left}
+#gateForm .inp{text-align:center}
+.gate-tip{font-size:12px;color:var(--muted);line-height:1.7;margin:14px 0 0;text-align:center}
+
+/* ---------- 顶栏 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 6px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{font-size:25px;line-height:1}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- 工具栏 ---------- */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0 2px}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 12px;min-width:150px;box-shadow:0 2px 8px rgba(35,84,171,.04)}
+.search input{border:0;outline:0;flex:1;background:transparent;font-size:14px;min-width:0}
+.search span{font-size:14px;opacity:.7}
+.seg{display:inline-flex;background:#e9f0fb;border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 15px;border-radius:8px;font-size:13px;font-weight:600;color:#5b6b82;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button.active{background:#fff;color:var(--blue-d);box-shadow:0 1px 5px rgba(35,84,171,.16)}
+.classops{display:inline-flex;gap:8px}
+.classops button{border:1px solid #d8e5fb;background:#fff;color:var(--blue-d);border-radius:11px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.classops button:hover{background:var(--blue-l)}
+.hint{font-size:12.5px;color:#4b6fa8;background:#e9f2ff;border:1px solid #d5e6ff;border-radius:10px;padding:7px 12px;margin:10px 0 0}
+.bktip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8e8;border:1px solid #ffe0a6;color:#8a5a00;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;box-shadow:0 3px 12px rgba(200,140,0,.08)}
+.bktip-ico{font-size:15px}
+.bktip .bk-btn{border:0;background:#f0a20c;color:#fff;border-radius:9px;padding:7px 13px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.bktip .bk-btn:hover{background:#d98c00}
+.bktip .bkx{border:0;background:transparent;color:#c39a4a;font-size:19px;line-height:1;cursor:pointer;padding:0 4px;margin-left:auto}
+.bk-status{background:#f5f9ff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.9;color:#46586f;margin-bottom:14px}
+.bk-status b{color:var(--blue-d)}
+.bk-status .warn-t{color:#c07a00;font-weight:700}
+.sync-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;cursor:pointer;white-space:nowrap;border:1px solid transparent}
+.sync-badge.ok{background:#e8f9ee;color:#15803d;border-color:#cdeed9}
+.sync-badge.warn{background:#fff6e2;color:#a86a00;border-color:#ffe2ab}
+.sync-badge.err{background:#feeceb;color:#c0392b;border-color:#f9cdca}
+.cloud-box{background:#f5f9ff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.95;color:#46586f;margin-bottom:14px}
+.cloud-box b{color:var(--blue-d)}
+.cloud-box .err-t{color:var(--red-d)}
+.steps{font-size:12.5px;line-height:1.95;color:#46586f;background:#f8fbff;border:1px dashed #d7e6fb;border-radius:12px;padding:11px 14px;margin:0 0 14px}
+.steps ol{margin:6px 0 0;padding-left:18px}
+.steps li{margin:2px 0}
+.steps code{background:#eaf1ff;color:var(--blue-d);border-radius:5px;padding:1px 5px;font-size:12px}
+@media (max-width:640px){.sync-badge .txt{display:none}.sync-badge{padding:3px 7px}}
+
+/* ---------- 主布局 ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;margin-top:16px;align-items:start}
+
+/* ---------- 学生卡片 ---------- */
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.card{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 10px 10px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:7px;
+  cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(35,84,171,.14);border-color:#cfe0fb}
+.card.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,237,.15),0 8px 20px rgba(35,84,171,.12)}
+.pick{position:absolute;top:8px;left:8px;width:20px;height:20px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:.15s;border-radius:6px}
+.card:hover .pick,.card.sel .pick{opacity:1}
+@media (hover:none){.pick{opacity:.85}}
+.pick input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;margin:0}
+.no{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#e8f1ff,#d7e7ff);
+  color:var(--blue-d);font-weight:800;display:grid;place-items:center;font-size:13px;
+  border:1px solid #d3e3ff;letter-spacing:.3px;flex:0 0 auto;
+}
+.name{font-size:14.5px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.score{display:flex;align-items:baseline;gap:4px;line-height:1}
+.score .star{font-size:13px;transform:translateY(-1px)}
+.score .val{font-size:23px;font-weight:800;color:var(--blue-d);letter-spacing:-.5px}
+.bar{width:100%;height:6px;background:#eef3fb;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fbf5e,#8ee6a8);border-radius:99px;transition:width .35s ease}
+.sub{height:14px;font-size:11px;color:var(--muted);line-height:14px}
+.ops{display:flex;gap:7px;width:100%;margin-top:1px}
+.ops button{flex:1;border:0;border-radius:99px;padding:7px 0;font-weight:800;font-size:13.5px;cursor:pointer;transition:.15s;letter-spacing:.5px}
+.ops .minus{background:#feeceb;color:var(--red-d)}
+.ops .minus:hover{background:var(--red);color:#fff}
+.ops .plus{background:#e8f9ee;color:var(--green-d)}
+.ops .plus:hover{background:var(--green);color:#fff}
+@keyframes fbup{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
+@keyframes fbdn{0%{box-shadow:0 0 0 0 rgba(244,82,77,.5)}100%{box-shadow:0 0 0 14px rgba(244,82,77,0)}}
+.card.fb-up{animation:fbup .45s ease-out}
+.card.fb-down{animation:fbdn .45s ease-out}
+@keyframes valpop{0%{transform:scale(1)}45%{transform:scale(1.5)}100%{transform:scale(1)}}
+.card.fb-up .val,.card.fb-down .val{animation:valpop .4s ease}
+
+/* ---------- 空状态 ---------- */
+.empty{background:#fff;border:1px dashed #cfe0fb;border-radius:18px;padding:56px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:40px;margin-bottom:10px}
+.empty p{margin:6px 0}
+.empty .btn{margin-top:14px}
+
+/* ---------- 排行榜 ---------- */
+.rank{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;position:sticky;top:14px}
+.rank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.rank-head h3{font-size:15px;font-weight:800}
+.seg.mini{padding:2px}
+.seg.mini button{padding:6px 11px;font-size:12.5px}
+.rank-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.rank-list li{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;transition:.15s}
+.rank-list li .rk{width:16px;text-align:center;font-size:12px;font-weight:700;color:#98a6ba}
+.rank-list li .medal{width:20px;text-align:center;font-size:14px}
+.rank-list li .rname{flex:1;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-list li .rscore{font-size:13.5px;font-weight:800;color:var(--blue-d)}
+.rank-list li.t1{background:linear-gradient(90deg,#fff8e6,#fffdf6)}
+.rank-list li.t2{background:linear-gradient(90deg,#f4f7fc,#fbfdff)}
+.rank-list li.t3{background:linear-gradient(90deg,#fdf2e8,#fffaf6)}
+.rank-note{font-size:11.5px;color:#9aa8bb;text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.rank-empty{color:var(--muted);font-size:13px;text-align:center;padding:26px 0}
+
+/* ---------- 批量操作条 ---------- */
+.batchbar{
+  position:fixed;left:50%;bottom:18px;transform:translate(-50%,90px);opacity:0;pointer-events:none;
+  background:#16233c;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;display:flex;gap:8px;align-items:center;
+  box-shadow:0 14px 34px rgba(22,35,60,.32);z-index:45;transition:.22s;max-width:calc(100vw - 24px);
+}
+.batchbar.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.batchbar .cnt{font-size:13px;font-weight:600;white-space:nowrap}
+.batchbar .cnt b{color:#8fc0ff}
+.batchbar button{border:0;border-radius:99px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.batchbar .b-minus{background:#3b2b32;color:#ff9d97}
+.batchbar .b-plus{background:#1f3d30;color:#8be8ae}
+.batchbar .b-custom{background:#26385a;color:#cfe1ff}
+.batchbar .b-cancel{background:transparent;color:#93a3ba;padding:8px 10px}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;background:rgba(16,28,48,.45);backdrop-filter:blur(2px);display:none;place-items:center;z-index:60;padding:16px;overflow:auto}
+.mask.open{display:grid}
+.modal{background:#fff;border-radius:20px;width:min(580px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(16,28,48,.3);animation:pop .18s ease}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal.small{width:min(430px,100%)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.modal-head h2{font-size:16.5px;font-weight:800}
+.x{border:0;background:#f2f6fc;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;color:#7c8ba1;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.x:hover{background:#e6eefa;color:#4a5b74}
+.modal-body{padding:18px 20px;overflow:auto;flex:1 1 auto;min-height:0}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto}
+.fld{display:block;margin-bottom:13px}
+.fld>span{display:block;font-size:13px;font-weight:600;color:#46586f;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+hr{border:0;border-top:1px dashed var(--line);margin:18px 0}
+h3.sec{font-size:13.5px;font-weight:800;margin:4px 0 10px;color:#33465f}
+
+/* 设置 */
+.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:0 0 auto}
+.tabs button{border:0;background:none;padding:9px 12px;font-size:13.5px;font-weight:600;color:#6b7a90;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.active{color:var(--blue-d);border-bottom-color:var(--blue)}
+.pane{padding:18px 20px;overflow:auto;flex:1 1 auto;min-height:0}
+.pane-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
+
+/* 学生名单 */
+.stu-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid transparent}
+.stu-row:hover{background:#f7faff;border-color:var(--line)}
+.stu-row.off{opacity:.55}
+.stu-no{width:34px;height:26px;border-radius:7px;background:var(--blue-l);color:var(--blue-d);font-size:12px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.stu-name{flex:1;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;background:#eef3fb;color:#6b7a90;white-space:nowrap}
+.tag.on{background:#e8f9ee;color:var(--green-d)}
+.stu-acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.stu-acts button{border:0;background:transparent;color:var(--blue-d);font-size:12.5px;cursor:pointer;padding:5px 7px;border-radius:7px;font-weight:600}
+.stu-acts button:hover{background:var(--blue-l)}
+.stu-acts button.danger-t{color:var(--red-d)}
+.stu-acts button.danger-t:hover{background:#feeceb}
+
+/* 记录 */
+.log-item{display:grid;grid-template-columns:96px 74px 52px minmax(0,1fr) 52px;gap:8px;align-items:center;padding:9px 8px;border-bottom:1px solid #f0f4fb;font-size:13px}
+.log-item:hover{background:#f9fbff}
+.log-time{color:#8b99ac;font-size:11.5px;white-space:nowrap}
+.log-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-delta{font-weight:800;text-align:right;white-space:nowrap}
+.log-delta.up{color:var(--green-d)}
+.log-delta.down{color:var(--red-d)}
+.log-reason{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-undo{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 0;font-size:12px;color:#7c8ba1;cursor:pointer}
+.log-undo:hover{border-color:#f7c5c3;color:var(--red-d);background:#fff6f5}
+.empty-mini{text-align:center;color:var(--muted);padding:40px 0;font-size:13px}
+
+/* 归档 */
+.arc-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.arc-item .ai-main{flex:1;min-width:0}
+.arc-item .ai-name{font-weight:700;font-size:13.5px}
+.arc-item .ai-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.arc-item button{border:0;background:var(--blue-l);color:var(--blue-d);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
+.arc-table{width:100%;border-collapse:collapse;font-size:13px}
+.arc-table th,.arc-table td{padding:8px 6px;text-align:left;border-bottom:1px solid #f0f4fb}
+.arc-table th{font-size:12px;color:var(--muted);font-weight:600}
+.arc-table td.num{text-align:right;font-weight:700;color:var(--blue-d)}
+
+/* toast */
+#toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-20px);background:#16233c;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:99;box-shadow:0 10px 26px rgba(22,35,60,.3);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1280px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1080px){
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .layout{grid-template-columns:minmax(0,1fr) 272px}
+}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .rank{position:static;order:2}
+  .rank-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 12px 120px}
+  .brand h1{font-size:18px;max-width:52vw}
+  .brand .logo{font-size:22px}
+  .btn{padding:8px 11px;font-size:13px}
+  .top-actions .t{display:none}
+  .top-actions .btn{padding:8px 11px;font-size:15px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card{padding:10px 8px 8px;gap:6px;border-radius:14px}
+  .no{width:31px;height:31px;font-size:12px}
+  .name{font-size:13.5px}
+  .score .val{font-size:20px}
+  .ops button{padding:7px 0;font-size:13px}
+  .seg button{padding:7px 11px}
+  .toolbar{gap:8px}
+  .search{flex:1 1 100%}
+  .classops{flex:1;justify-content:flex-end}
+  .rank-list{grid-template-columns:1fr}
+  .log-item{grid-template-columns:1fr auto;grid-template-areas:"t d" "n d" "r u";row-gap:2px}
+  .log-time{grid-area:t}
+  .log-name{grid-area:n}
+  .log-delta{grid-area:d}
+  .log-reason{grid-area:r}
+  .log-undo{grid-area:u}
+  .modal{max-height:92vh;border-radius:18px}
+  .row2{grid-template-columns:1fr}
+}
+@media (max-width:400px){
+  .seg button{padding:7px 9px;font-size:12.5px}
+  .classops button{padding:8px 10px;font-size:12.5px}
+  .score .val{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">📘</div>
+    <h1>班级积分管理</h1>
+    <p class="gate-sub" id="gateSub">请输入管理密码</p>
+    <div id="gateForm"></div>
+    <p class="gate-tip">数据保存在本机浏览器中，建议定期在「设置 → 数据备份」导出 CSV。</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">📘</span>
+        <h1 id="className">我的班级</h1>
+        <span class="sync-badge" id="syncBadge" hidden><span>☁️</span><span class="txt">已同步</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btnAdd" title="添加学生">＋<span class="t"> 添加学生</span></button>
+        <button class="btn ghost" id="btnLog" title="操作记录">🕘<span class="t"> 操作记录</span></button>
+        <button class="btn ghost" id="btnSet" title="设置">⚙<span class="t"> 设置</span></button>
+      </div>
+    </header>
+
+    <div class="bktip" id="bkTip" hidden>
+      <span class="bktip-ico">🛡</span>
+      <span id="bkTipMsg" style="flex:1;min-width:180px">建议备份一次数据</span>
+      <button class="bk-btn" id="bkTipNow">立即备份</button>
+      <button class="bkx" id="bkTipClose" title="本次不再提醒">×</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search"><span>🔍</span><input id="q" placeholder="搜索姓名或学号"></div>
+      <div class="seg" id="seg">
+        <button data-r="today">今日</button>
+        <button data-r="week">本周</button>
+        <button data-r="all" class="active">全部</button>
+      </div>
+      <div class="classops">
+        <button id="allPlus">全班 +1</button>
+        <button id="allMinus">全班 -1</button>
+      </div>
+    </div>
+
+    <div class="hint" id="rangeHint" hidden></div>
+
+    <div class="layout">
+      <main>
+        <div class="cards" id="cards"></div>
+        <div class="empty" id="empty" hidden></div>
+      </main>
+      <aside class="rank">
+        <div class="rank-head">
+          <h3>🏆 排行榜</h3>
+          <div class="seg mini" id="rankSeg">
+            <button data-k="total" class="active">总分榜</button>
+            <button data-k="week">本周榜</button>
+          </div>
+        </div>
+        <ol class="rank-list" id="rankList"></ol>
+        <div class="rank-note">前 3 名 🥇🥈🥉 · 第 4-10 名 ⭐</div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- 批量操作条 -->
+<div class="batchbar" id="batchbar">
+  <span class="cnt">已选 <b id="selCount">0</b> 人</span>
+  <button class="b-minus" id="bMinus">-1</button>
+  <button class="b-plus" id="bPlus">+1</button>
+  <button class="b-custom" id="bCustom">自定义</button>
+  <button class="b-cancel" id="bCancel">取消</button>
+</div>
+
+<!-- 加减分弹窗 -->
+<div class="mask" id="modalScore">
+  <div class="modal small">
+    <div class="modal-head"><h2 id="scoreTitle">加分</h2><button class="x" data-close>×</button></div>
+    <div class="modal-body">
+      <label class="fld"><span>分值（可填小数，填负数表示扣分）</span>
+        <input class="inp" id="scoreVal" type="text" inputmode="decimal" value="1">
+      </label>
+      <label class="fld"><span>理由（选填）</span>
+        <input class="inp" id="scoreReason" placeholder="如：上课发言、作业优秀、迟到……">
+      </label>
+      <p class="muted tiny" style="margin:2px 0 0">确认后立即保存，可在「操作记录」里撤销。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn" id="scoreOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加/编辑学生 -->
+<div class="mask" id="modalStu">
+  <div class="modal small">
+    <div class="modal-head"><h2 id="stuTitle">添加学生</h2><button class="x" data-close>×</button></div>
+    <div class="modal-body">
+      <div id="stuSingle">
+        <div class="row2">
+          <label class="fld"><span>学号</span><input class="inp" id="stuNo" placeholder="留空自动编号"></label>
+          <label class="fld"><span>姓名</span><input class="inp" id="stuName" placeholder="学生姓名"></label>
+        </div>
+      </div>
+      <div id="stuBatch" hidden>
+        <label class="fld"><span>粘贴名单，每行一个学生</span>
+          <textarea class="inp" id="stuBatchText" rows="8" placeholder="01 张三&#10;02 李四&#10;王五（不写学号会自动编号）"></textarea>
+        </label>
+        <p class="muted tiny" style="margin:0">支持「学号 姓名」或只写姓名；空格、逗号、顿号、制表符分隔均可。</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="stuToggle">批量粘贴</button>
+      <button class="btn" id="stuOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 操作记录 -->
+<div class="mask" id="modalLog">
+  <div class="modal">
+    <div class="modal-head"><h2>操作记录</h2><button class="x" data-close>×</button></div>
+    <div class="modal-body" id="logBody" style="padding:8px 12px"></div>
+    <div class="modal-foot">
+      <span class="muted tiny" style="margin-right:auto">显示最近 300 条，点「撤销」可撤回该次加减分</span>
+      <button class="btn ghost" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="mask" id="modalSet">
+  <div class="modal">
+    <div class="modal-head"><h2>设置</h2><button class="x" data-close>×</button></div>
+    <div class="tabs" id="setTabs">
+      <button data-t="gen" class="active">常规</button>
+      <button data-t="stu">学生名单</button>
+      <button data-t="sem">学期归档</button>
+      <button data-t="data">数据备份</button>
+      <button data-t="cloud">云端同步</button>
+    </div>
+
+    <div class="pane" id="pane-gen">
+      <label class="fld"><span>班级名称</span><input class="inp" id="setClassName" placeholder="如：五(2)班"></label>
+      <label class="fld"><span>进度条目标分（满分）</span><input class="inp" id="setTarget" type="number" min="1" step="1"></label>
+      <button class="btn" id="saveGen">保存设置</button>
+      <hr>
+      <h3 class="sec">修改密码</h3>
+      <label class="fld"><span>原密码</span><input class="inp" id="pwdOld" type="password" autocomplete="off"></label>
+      <label class="fld"><span>新密码（至少 4 位）</span><input class="inp" id="pwdNew" type="password" autocomplete="off"></label>
+      <label class="fld"><span>确认新密码</span><input class="inp" id="pwdNew2" type="password" autocomplete="off"></label>
+      <button class="btn" id="savePwd">修改密码</button>
+    </div>
+
+    <div class="pane" id="pane-stu" hidden>
+      <div class="pane-bar"><button class="btn ghost" id="stuAdd">＋ 添加学生</button></div>
+      <div id="stuList"></div>
+    </div>
+
+    <div class="pane" id="pane-sem" hidden>
+      <p class="muted" style="margin-top:0">本学期开始：<b id="semStartTxt">—</b></p>
+      <p class="muted tiny">「开始新学期」会把当前所有加减分记录归档保存，全班分数从 0 开始，学生名单保持不变。旧数据可随时在下方查看和导出。</p>
+      <button class="btn warn" id="btnNewSem">开始新学期</button>
+      <h3 class="sec" style="margin-top:22px">历史归档</h3>
+      <div id="archiveList"></div>
+    </div>
+
+    <div class="pane" id="pane-data" hidden>
+      <div class="bk-status" id="bkStatus"></div>
+      <button class="btn wide" id="btnBackup">🗄 备份全部数据（.json）</button>
+      <p class="muted tiny" style="margin-top:0">备份包含：学生名单、全部积分记录、学期归档、设置与密码。把这个文件存到微信收藏、网盘或 U 盘，电脑出问题也能一键还原。</p>
+      <button class="btn ghost wide" id="btnRestore">📂 从备份文件恢复</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <p class="muted tiny" style="margin-top:0">恢复会覆盖当前全部数据，建议先备份当前数据。</p>
+      <hr>
+      <h3 class="sec">导出表格（给家长/存档看）</h3>
+      <button class="btn ghost wide" id="expSum">⬇ 导出积分汇总（CSV）</button>
+      <button class="btn ghost wide" id="expLog">⬇ 导出加减分明细（CSV）</button>
+      <p class="muted tiny">用 Excel / WPS 打开即可。</p>
+      <hr>
+      <button class="btn danger wide" id="wipe">清空所有数据</button>
+      <p class="muted tiny">清空后无法恢复（包括名单、积分、密码），建议先备份。</p>
+    </div>
+
+    <div class="pane" id="pane-cloud" hidden>
+      <div class="cloud-box" id="cloudStatus">未开启云端同步，数据只存在这台电脑。</div>
+
+      <div class="steps">
+        <b style="color:#33465f">第一次配置（5 分钟）</b>
+        <ol>
+          <li>GitHub 右上角 <code>+</code> → New repository，建一个 <b>Private</b> 仓库，名字如 <code>class-points-data</code>，勾选 Add a README</li>
+          <li>头像 → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+          <li>Repository access 选 <b>Only select repositories</b>，只勾刚建的仓库</li>
+          <li>Permissions → Repository permissions → <b>Contents</b> 设为 <b>Read and write</b>，生成并复制 token</li>
+          <li>把下面四项填好，点「测试连接并开启同步」</li>
+        </ol>
+      </div>
+
+      <div class="row2">
+        <label class="fld"><span>GitHub 用户名</span><input class="inp" id="ghOwner" placeholder="如 zhangsan" autocomplete="off"></label>
+        <label class="fld"><span>数据仓库名（私有）</span><input class="inp" id="ghRepo" placeholder="class-points-data" autocomplete="off"></label>
+      </div>
+      <div class="row2">
+        <label class="fld"><span>分支</span><input class="inp" id="ghBranch" placeholder="main" autocomplete="off"></label>
+        <label class="fld"><span>文件路径</span><input class="inp" id="ghPath" placeholder="data.json" autocomplete="off"></label>
+      </div>
+      <label class="fld"><span>访问令牌 Token</span><input class="inp" id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off"></label>
+      <button class="btn wide" id="ghTest">测试连接并开启同步</button>
+      <p class="muted tiny" style="margin-top:0">Token 只保存在这台电脑的浏览器里，不会上传到任何地方；建议只授予这一个仓库的 Contents 读写权限。</p>
+
+      <div id="cloudOn" hidden>
+        <hr>
+        <button class="btn ghost wide" id="ghPushNow">⬆ 立即上传本地数据到云端</button>
+        <button class="btn ghost wide" id="ghPullNow">⬇ 立即从云端下载（覆盖本地）</button>
+        <button class="btn danger wide" id="ghOff">断开云端同步</button>
+        <p class="muted tiny">建议同一时间只在一台设备上操作，避免两台同时改互相覆盖。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 开始新学期 -->
+<div class="mask" id="modalSem">
+  <div class="modal small">
+    <div class="modal-head"><h2>开始新学期</h2><button class="x" data-close>×</button></div>
+    <div class="modal-body">
+      <p class="muted" style="margin-top:0">确认后：当前积分记录归档保存，全班分数从 0 开始，学生名单保留。</p>
+      <label class="fld"><span>新学期名称</span><input class="inp" id="semName"></label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn warn" id="semOk">确认开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 归档查看 -->
+<div class="mask" id="modalArc">
+  <div class="modal">
+    <div class="modal-head"><h2 id="arcTitle">归档</h2><button class="x" data-close>×</button></div>
+    <div class="modal-body" id="arcBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="arcExp">导出该学期（CSV）</button>
+      <button class="btn" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用确认 -->
+<div class="mask" id="modalConfirm">
+  <div class="modal small">
+    <div class="modal-head"><h2>请确认</h2><button class="x" id="cfX">×</button></div>
+    <div class="modal-body"><p id="cfMsg" style="margin:4px 0;line-height:1.7;white-space:pre-line"></p></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="cfCancel">取消</button>
+      <button class="btn" id="cfOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 基础工具 ==================== */
+var KEY='class_points_v1';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function uid(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtNum(n){if(!isFinite(n))n=0;var r=Math.round(n*100)/100;return String(r)}
+function pad2(n){return (n<10?'0':'')+n}
+function fmtDT(ts){var d=new Date(ts);return (d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
+function fmtDate(ts){var d=new Date(ts);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function startOfToday(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function startOfWeek(){var d=new Date();d.setHours(0,0,0,0);var wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return d.getTime()}
+function rangeStart(r){return r==='today'?startOfToday():(r==='week'?startOfWeek():0)}
+
+var toastTimer;
+function toast(msg){
+  var el=$('#toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2200);
+}
+function openMask(sel){
+  var m=$(sel);m.classList.add('open');
+}
+function closeMask(el){if(el&&el.classList)el.classList.remove('open')}
+function confirmBox(msg,opt){
+  opt=opt||{};
+  return new Promise(function(resolve){
+    var mask=$('#modalConfirm'),ok=$('#cfOk'),cancel=$('#cfCancel'),x=$('#cfX');
+    $('#cfMsg').textContent=msg;
+    ok.textContent=opt.ok||'确定';
+    ok.className='btn'+(opt.danger?' danger':'');
+    cancel.textContent=opt.cancel||'取消';
+    mask.classList.add('open');
+    function done(v){
+      mask.classList.remove('open');
+      ok.onclick=null;cancel.onclick=null;x.onclick=null;mask.onclick=null;
+      resolve(v);
+    }
+    ok.onclick=function(){done(true)};
+    cancel.onclick=function(){done(false)};
+    x.onclick=function(){done(false)};
+    mask.onclick=function(e){if(e.target===mask)done(false)};
+  });
+}
+
+/* ==================== 数据层 ==================== */
+function defaultDB(){
+  return {
+    v:1,
+    meta:{className:'我的班级',target:20,pass:null,semStart:Date.now(),createdAt:Date.now()},
+    students:[], records:[], archives:[]
+  };
+}
+var db;
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var o=JSON.parse(raw);
+      if(o&&o.v===1&&o.meta&&Array.isArray(o.students)){
+        o.records=o.records||[];o.archives=o.archives||[];
+        return o;
+      }
+    }
+  }catch(e){}
+  return defaultDB();
+}
+function save(){
+  if(!applyingRemote)db.meta.updatedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(db))}
+  catch(e){toast('保存失败：浏览器存储空间可能已满，请先导出备份')}
+  if(!applyingRemote)schedulePush();
+}
+
+var state={range:'all',rank:'total',q:'',sel:{}};
+
+function activeList(){
+  return db.students.filter(function(s){return s.active!==false});
+}
+function parseNo(v){var n=parseInt(v,10);return isNaN(n)?null:n}
+function sortByNo(list){
+  return list.slice().sort(function(a,b){
+    var na=parseNo(a.no),nb=parseNo(b.no);
+    if(na!==null&&nb!==null&&na!==nb)return na-nb;
+    if(na!==null&&nb===null)return -1;
+    if(na===null&&nb!==null)return 1;
+    return String(a.no||'').localeCompare(String(b.no||''),'zh');
+  });
+}
+function scoreMap(range){
+  var st=rangeStart(range),m={};
+  db.students.forEach(function(s){m[s.id]=0});
+  for(var i=0;i<db.records.length;i++){
+    var r=db.records[i];
+    if(r.ts>=st&&m[r.sid]!==undefined)m[r.sid]+=r.delta;
+  }
+  return m;
+}
+function scoreOf(sid,range){
+  var st=rangeStart(range),n=0;
+  for(var i=0;i<db.records.length;i++){
+    var r=db.records[i];
+    if(r.sid===sid&&r.ts>=st)n+=r.delta;
+  }
+  return n;
+}
+function findStudent(id){
+  for(var i=0;i<db.students.length;i++)if(db.students[i].id===id)return db.students[i];
+  return null;
+}
+function nextNo(){
+  var mx=0;
+  db.students.forEach(function(s){var n=parseNo(s.no);if(n!==null&&n>mx)mx=n});
+  return pad2(mx+1);
+}
+
+/* ==================== 密码 ==================== */
+function hashStr(s){
+  var h=5381;
+  for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;
+  return (h>>>0).toString(16);
+}
+function passHash(p){
+  var s='cp$salt$'+p;
+  for(var i=0;i<300;i++)s=hashStr(s);
+  return s;
+}
+var UNLOCK_KEY='cp_unlocked';
+
+function bootGate(){
+  var app=$('#app'),gate=$('#gate');
+  if(db.meta.pass&&sessionStorage.getItem(UNLOCK_KEY)===db.meta.pass){
+    gate.hidden=true;app.hidden=false;startApp();return;
+  }
+  gate.hidden=false;app.hidden=true;
+  if(!db.meta.pass)renderSetPassword();else renderLogin();
+}
+function renderSetPassword(){
+  $('#gateSub').textContent='首次使用，请设置一个管理密码';
+  $('#gateForm').innerHTML=''
+    +'<input class="inp" id="gp1" type="password" placeholder="设置密码（至少 4 位）" autocomplete="new-password">'
+    +'<input class="inp" id="gp2" type="password" placeholder="再输入一次" autocomplete="new-password">'
+    +'<button class="btn wide" id="gpOk">进入系统</button>';
+  var go=function(){
+    var a=$('#gp1').value,b=$('#gp2').value;
+    if(a.length<4){toast('密码至少 4 位');return}
+    if(a!==b){toast('两次输入的密码不一致');return}
+    db.meta.pass=passHash(a);save();
+    sessionStorage.setItem(UNLOCK_KEY,db.meta.pass);
+    $('#gate').hidden=true;$('#app').hidden=false;startApp();
+  };
+  $('#gpOk').onclick=go;
+  $('#gp2').onkeydown=function(e){if(e.key==='Enter')go()};
+}
+function renderLogin(){
+  $('#gateSub').textContent='请输入管理密码';
+  $('#gateForm').innerHTML=''
+    +'<input class="inp" id="lp" type="password" placeholder="管理密码" autocomplete="current-password">'
+    +'<button class="btn wide" id="lpOk">解锁</button>'
+    +'<button class="link" id="lpForgot" style="justify-self:center">忘记密码？</button>';
+  var go=function(){
+    var p=$('#lp').value;
+    if(passHash(p)!==db.meta.pass){toast('密码不对，再试一次');return}
+    sessionStorage.setItem(UNLOCK_KEY,db.meta.pass);
+    $('#gate').hidden=true;$('#app').hidden=false;startApp();
+  };
+  $('#lpOk').onclick=go;
+  $('#lp').onkeydown=function(e){if(e.key==='Enter')go()};
+  $('#lpForgot').onclick=function(){
+    confirmBox('密码保存在本机浏览器中，无法找回。只能清空全部数据后重新开始（名单和积分都会丢失）。确定要清空吗？',{ok:'清空并重设',danger:true}).then(function(ok){
+      if(!ok)return;
+      localStorage.removeItem(KEY);sessionStorage.removeItem(UNLOCK_KEY);
+      db=defaultDB();renderSetPassword();toast('已清空，请设置新密码');
+    });
+  };
+}
+
+/* ==================== 渲染：卡片 ==================== */
+function matchQ(s){
+  var q=state.q.trim().toLowerCase();
+  if(!q)return true;
+  return String(s.name||'').toLowerCase().indexOf(q)>=0||String(s.no||'').indexOf(q)>=0;
+}
+function selCount(){
+  var n=0;for(var k in state.sel)if(state.sel[k])n++;
+  return n;
+}
+function renderCards(){
+  var all=activeList();
+  var list=all.filter(matchQ);
+  var sm=scoreMap(state.range),tm=scoreMap('all');
+  var target=Number(db.meta.target)>0?Number(db.meta.target):20;
+  var box=$('#cards');
+  box.innerHTML=list.map(function(s){
+    var sc=sm[s.id]||0,tot=tm[s.id]||0;
+    var pct=Math.max(0,Math.min(100,sc/target*100));
+    var noTxt=s.no?String(s.no):'—';
+    var fs=noTxt.length>3?10:(noTxt.length>2?11:13);
+    var sel=!!state.sel[s.id];
+    return '<div class="card'+(sel?' sel':'')+'" data-id="'+s.id+'">'
+      +'<label class="pick"><input type="checkbox" data-pick="'+s.id+'"'+(sel?' checked':'')+'></label>'
+      +'<div class="no" style="font-size:'+fs+'px">'+esc(noTxt)+'</div>'
+      +'<div class="name" title="'+esc(s.name)+'">'+esc(s.name)+'</div>'
+      +'<div class="score"><span class="star">⭐</span><span class="val">'+fmtNum(sc)+'</span></div>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="sub">'+(state.range==='all'?'':'累计 '+fmtNum(tot))+'</div>'
+      +'<div class="ops"><button class="minus" title="减 1 分">-1</button><button class="plus" title="加 1 分">+1</button></div>'
+      +'</div>';
+  }).join('');
+  var em=$('#empty');
+  if(list.length===0){
+    em.hidden=false;
+    if(all.length===0){
+      em.innerHTML='<div class="big">👋</div><p><b>还没有学生</b></p><p class="tiny">先添加学生，或者直接粘贴全班名单</p><button class="btn" id="emptyAdd">＋ 添加学生</button>';
+      var ea=$('#emptyAdd');if(ea)ea.onclick=function(){openStudent(null)};
+    }else{
+      em.innerHTML='<div class="big">🔍</div><p>没有找到匹配「'+esc(state.q)+'」的学生</p>';
+    }
+  }else{
+    em.hidden=true;
+  }
+}
+
+/* ==================== 渲染：排行榜 ==================== */
+function renderRank(){
+  var range=state.rank==='week'?'week':'all';
+  var sm=scoreMap(range);
+  var arr=activeList().map(function(s){return {s:s,sc:sm[s.id]||0}})
+    .sort(function(a,b){return b.sc-a.sc});
+  var top=arr.slice(0,10);
+  var ol=$('#rankList');
+  if(!top.length){ol.innerHTML='<li class="rank-empty">还没有学生</li>';return}
+  var medals=['🥇','🥈','🥉'];
+  ol.innerHTML=top.map(function(o,i){
+    var cls=i===0?'t1':(i===1?'t2':(i===2?'t3':''));
+    var medal=i<3?medals[i]:'⭐';
+    return '<li class="'+cls+'"><span class="rk">'+(i+1)+'</span><span class="medal">'+medal+'</span>'
+      +'<span class="rname" title="'+esc(o.s.name)+'">'+esc(o.s.name)+'</span>'
+      +'<span class="rscore">'+fmtNum(o.sc)+'</span></li>';
+  }).join('');
+}
+
+/* ==================== 渲染：其他 ==================== */
+function renderHint(){
+  var h=$('#rangeHint');
+  if(state.range==='all'){h.hidden=true;return}
+  h.hidden=false;
+  var label=state.range==='today'?'今日':'本周';
+  h.textContent='当前卡片显示【'+label+'】得分，卡片下方小字为学期累计总分；切换「全部」查看总分与进度。';
+}
+function renderBatch(){
+  var bar=$('#batchbar'),n=selCount();
+  $('#selCount').textContent=n;
+  if(n>0)bar.classList.add('show');else bar.classList.remove('show');
+}
+function render(){
+  $('#className').textContent=db.meta.className||'我的班级';
+  document.title=(db.meta.className||'班级积分')+' · 积分管理';
+  renderCards();renderRank();renderHint();renderBatch();
+}
+
+/* ==================== 加减分 ==================== */
+function addScores(sids,delta,reason){
+  if(!sids.length)return 0;
+  var ts=Date.now(),n=0;
+  sids.forEach(function(sid){
+    if(!findStudent(sid))return;
+    db.records.push({id:uid(),sid:sid,delta:delta,reason:reason||'',ts:ts});
+    n++;
+  });
+  save();render();
+  return n;
+}
+var scoreCtx={sids:[]};
+function flashCard(sid,delta){
+  var el=$('.card[data-id="'+sid+'"]');
+  if(!el)return;
+  var cls=delta>0?'fb-up':'fb-down';
+  el.classList.remove('fb-up','fb-down');
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function(){if(el)el.classList.remove(cls)},480);
+}
+function openScore(sids){
+  scoreCtx={sids:sids.slice()};
+  var ttl;
+  if(sids.length===1){var s=findStudent(sids[0]);ttl='给「'+(s?s.name:'')+'」加减分'}
+  else ttl='批量操作（'+sids.length+' 人）';
+  $('#scoreTitle').textContent=ttl;
+  $('#scoreVal').value='1';
+  $('#scoreReason').value='';
+  openMask('#modalScore');
+  setTimeout(function(){$('#scoreVal').select()},120);
+}
+function submitScore(){
+  var raw=$('#scoreVal').value.trim().replace(/，/g,'.').replace(/。/g,'.');
+  var v=parseFloat(raw);
+  if(!isFinite(v)||v===0){toast('请输入有效分值（可为小数，负数表示扣分）');return}
+  var reason=$('#scoreReason').value.trim();
+  var n=addScores(scoreCtx.sids,v,reason);
+  closeMask($('#modalScore'));
+  toast('已'+(v>0?'加':'扣')+' '+fmtNum(Math.abs(v))+' 分'+(n>1?'，共 '+n+' 人':''));
+}
+function classOp(delta){
+  var list=activeList();
+  if(!list.length){toast('还没有学生');return}
+  confirmBox('确定给全班 '+list.length+' 名学生各 '+(delta>0?'加':'扣')+' '+Math.abs(delta)+' 分吗？',{ok:'确定'}).then(function(ok){
+    if(!ok)return;
+    addScores(list.map(function(s){return s.id}),delta,'全班'+(delta>0?'加':'扣')+'分');
+    toast('已给全班 '+list.length+' 人 '+(delta>0?'+':'')+delta+' 分');
+  });
+}
+
+/* ==================== 学生管理 ==================== */
+var editSid=null,stuBatchMode=false;
+function openStudent(sid){
+  editSid=sid||null;stuBatchMode=false;
+  $('#stuTitle').textContent=sid?'编辑学生':'添加学生';
+  $('#stuSingle').hidden=false;$('#stuBatch').hidden=true;
+  $('#stuToggle').hidden=!!sid;
+  $('#stuBatchText').value='';
+  if(sid){
+    var s=findStudent(sid);
+    $('#stuNo').value=s?s.no:'';
+    $('#stuName').value=s?s.name:'';
+  }else{
+    $('#stuNo').value='';$('#stuName').value='';
+  }
+  $('#stuToggle').textContent='批量粘贴';
+  openMask('#modalStu');
+  if(!sid&&!(window.matchMedia&&window.matchMedia('(hover:none)').matches))setTimeout(function(){$('#stuName').focus()},100);
+}
+function parseLines(text){
+  return text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(line){
+    var parts=line.split(/[\s,，、\t]+/).filter(Boolean);
+    if(parts.length>=2&&/^\d{1,6}$/.test(parts[0]))return {no:parts[0],name:parts.slice(1).join(' ')};
+    return {no:'',name:line};
+  });
+}
+function submitStudent(){
+  if(editSid){
+    var s=findStudent(editSid);
+    if(!s){closeMask($('#modalStu'));return}
+    var name=$('#stuName').value.trim();
+    if(!name){toast('请填写姓名');return}
+    s.name=name;
+    s.no=$('#stuNo').value.trim()||s.no;
+    save();render();closeMask($('#modalStu'));
+    if($('#modalSet').classList.contains('open'))renderStuList();
+    toast('已保存');
+    return;
+  }
+  if(stuBatchMode){
+    var rows=parseLines($('#stuBatchText').value);
+    if(!rows.length){toast('请粘贴名单');return}
+    var mx=0;
+    db.students.forEach(function(s){var n=parseNo(s.no);if(n!==null&&n>mx)mx=n});
+    rows.forEach(function(r){var n=parseNo(r.no);if(n!==null&&n>mx)mx=n});
+    var added=0,dupe=0;
+    rows.forEach(function(r){
+      if(!r.no){mx++;r.no=pad2(mx)}
+      var exists=db.students.some(function(s){return s.no===r.no&&s.name===r.name});
+      if(exists){dupe++;return}
+      db.students.push({id:uid(),no:r.no,name:r.name,active:true,createdAt:Date.now()});
+      added++;
+    });
+    save();render();closeMask($('#modalStu'));
+    if($('#modalSet').classList.contains('open'))renderStuList();
+    toast('已添加 '+added+' 名学生'+(dupe?'，跳过 '+dupe+' 条重复':''));
+    return;
+  }
+  var nm=$('#stuName').value.trim();
+  if(!nm){toast('请填写姓名');return}
+  var no=$('#stuNo').value.trim()||nextNo();
+  db.students.push({id:uid(),no:no,name:nm,active:true,createdAt:Date.now()});
+  save();render();closeMask($('#modalStu'));
+  if($('#modalSet').classList.contains('open'))renderStuList();
+  toast('已添加「'+nm+'」');
+}
+function renderStuList(){
+  var box=$('#stuList');
+  if(!db.students.length){box.innerHTML='<div class="empty-mini">还没有学生，点右上角添加</div>';return}
+  var list=sortByNo(db.students);
+  box.innerHTML=list.map(function(s){
+    var on=s.active!==false;
+    return '<div class="stu-row'+(on?'':' off')+'">'
+      +'<span class="stu-no">'+esc(s.no||'—')+'</span>'
+      +'<span class="stu-name">'+esc(s.name)+'</span>'
+      +'<span class="tag'+(on?' on':'')+'">'+(on?'在读':'已停用')+'</span>'
+      +'<span class="stu-acts">'
+      +'<button data-act="edit" data-id="'+s.id+'">编辑</button>'
+      +'<button data-act="'+(on?'off':'on')+'" data-id="'+s.id+'">'+(on?'停用':'恢复')+'</button>'
+      +'<button data-act="del" data-id="'+s.id+'" class="danger-t">删除</button>'
+      +'</span></div>';
+  }).join('');
+}
+function toggleStudent(sid){
+  var s=findStudent(sid);if(!s)return;
+  var on=s.active!==false;
+  var msg=on?('停用后「'+s.name+'」不再出现在卡片区，历史积分保留，可随时恢复。确定停用吗？')
+            :('确定恢复「'+s.name+'」到班级名单吗？');
+  confirmBox(msg,{ok:on?'停用':'恢复'}).then(function(ok){
+    if(!ok)return;
+    s.active=!on;
+    if(state.sel[sid])delete state.sel[sid];
+    save();render();renderStuList();
+    toast(on?'已停用「'+s.name+'」':'已恢复「'+s.name+'」');
+  });
+}
+function deleteStudent(sid){
+  var s=findStudent(sid);if(!s)return;
+  confirmBox('彻底删除「'+s.name+'」会同时删除他的全部加减分记录，无法恢复。建议优先使用「停用」。确定删除吗？',{ok:'彻底删除',danger:true}).then(function(ok){
+    if(!ok)return;
+    db.students=db.students.filter(function(x){return x.id!==sid});
+    db.records=db.records.filter(function(r){return r.sid!==sid});
+    delete state.sel[sid];
+    save();render();renderStuList();
+    toast('已删除「'+s.name+'」');
+  });
+}
+
+/* ==================== 操作记录 ==================== */
+function renderLog(){
+  var body=$('#logBody');
+  var list=db.records.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,300);
+  if(!list.length){body.innerHTML='<div class="empty-mini">还没有加减分记录</div>';return}
+  body.innerHTML=list.map(function(r){
+    var s=findStudent(r.sid);
+    var nm=s?esc(s.name):'（已删除）';
+    return '<div class="log-item">'
+      +'<div class="log-time">'+fmtDT(r.ts)+'</div>'
+      +'<div class="log-name">'+nm+'</div>'
+      +'<div class="log-delta '+(r.delta>0?'up':'down')+'">'+(r.delta>0?'+':'')+fmtNum(r.delta)+'</div>'
+      +'<div class="log-reason">'+esc(r.reason||'')+'</div>'
+      +'<button class="log-undo" data-undo="'+r.id+'">撤销</button>'
+      +'</div>';
+  }).join('');
+}
+function undoRecord(rid){
+  var idx=-1;
+  for(var i=0;i<db.records.length;i++)if(db.records[i].id===rid){idx=i;break}
+  if(idx<0)return;
+  var r=db.records[idx];
+  db.records.splice(idx,1);
+  save();render();renderLog();
+  toast('已撤销：'+(r.delta>0?'+':'')+fmtNum(r.delta)+' 分');
+}
+
+/* ==================== 学期归档 ==================== */
+function renderSemPane(){
+  $('#semStartTxt').textContent=fmtDate(db.meta.semStart||db.meta.createdAt||Date.now());
+  var box=$('#archiveList');
+  if(!db.archives.length){box.innerHTML='<div class="empty-mini">还没有历史学期</div>';return}
+  box.innerHTML=db.archives.map(function(a){
+    var total=0;for(var k in a.scores)total+=a.scores[k];
+    return '<div class="arc-item"><div class="ai-main"><div class="ai-name">'+esc(a.name)+'</div>'
+      +'<div class="ai-sub">'+fmtDate(a.start)+' ~ '+fmtDate(a.end)+' · '+(a.students?a.students.length:0)+' 人 · 共 '+fmtNum(total)+' 分</div></div>'
+      +'<button data-arc="'+a.id+'">查看</button></div>';
+  }).join('');
+}
+function startSemester(name){
+  var snapshot={},people=[];
+  db.students.forEach(function(s){
+    snapshot[s.id]=scoreOf(s.id,'all');
+    people.push({id:s.id,no:s.no,name:s.name});
+  });
+  db.archives.unshift({
+    id:uid(),name:name||'历史学期',
+    start:db.meta.semStart||db.meta.createdAt||Date.now(),
+    end:Date.now(),createdAt:Date.now(),
+    scores:snapshot,students:people,records:db.records.slice()
+  });
+  db.records=[];
+  db.meta.semStart=Date.now();
+  state.sel={};
+  save();render();renderSemPane();
+}
+function defaultSemName(){
+  var d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;
+  return y+'年'+(m>=2&&m<=8?'春季学期':'秋季学期');
+}
+var curArc=null;
+function viewArchive(id){
+  var a=null;
+  for(var i=0;i<db.archives.length;i++)if(db.archives[i].id===id){a=db.archives[i];break}
+  if(!a)return;
+  curArc=a;
+  $('#arcTitle').textContent=a.name;
+  var rows=(a.students||[]).map(function(p){
+    return {no:p.no,name:p.name,sc:a.scores[p.id]||0};
+  }).sort(function(x,y){var nx=parseNo(x.no),ny=parseNo(y.no);if(nx!==null&&ny!==null)return nx-ny;return String(x.no||'').localeCompare(String(y.no||''),'zh')});
+  var cmp=rows.slice().sort(function(x,y){return y.sc-x.sc});
+  var html='<p class="muted tiny" style="margin-top:0">'+fmtDate(a.start)+' ~ '+fmtDate(a.end)+' · 共 '+rows.length+' 人 · 记录 '+(a.records?a.records.length:0)+' 条</p>';
+  if(cmp.length)html+='<p style="font-size:13px;margin:10px 0">本学期前三：'+cmp.slice(0,3).map(function(r,i){return ['🥇','🥈','🥉'][i]+esc(r.name)+' '+fmtNum(r.sc)}).join('，')+'</p>';
+  html+='<table class="arc-table"><thead><tr><th>学号</th><th>姓名</th><th style="text-align:right">学期总分</th></tr></thead><tbody>'
+    +rows.map(function(r){return '<tr><td>'+esc(r.no||'')+'</td><td>'+esc(r.name)+'</td><td class="num">'+fmtNum(r.sc)+'</td></tr>'}).join('')
+    +'</tbody></table>';
+  $('#arcBody').innerHTML=html;
+  openMask('#modalArc');
+}
+
+/* ==================== 云端同步（GitHub 私有仓库） ==================== */
+var GH_KEY='class_points_gh_v1';
+var GH={enabled:false,owner:'',repo:'',path:'data.json',branch:'main',token:'',sha:null,lastSync:0};
+var applyingRemote=false;
+var syncTimer=null,syncBusy=false,syncPending=false;
+var PUSH_DELAY=2500;
+
+function loadGH(){
+  try{
+    var o=JSON.parse(localStorage.getItem(GH_KEY));
+    if(o&&typeof o==='object'){for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))GH[k]=o[k]}}
+  }catch(e){}
+}
+function saveGH(){try{localStorage.setItem(GH_KEY,JSON.stringify(GH))}catch(e){}}
+function b64e(str){return btoa(unescape(encodeURIComponent(str)))}
+function b64d(b64){return decodeURIComponent(escape(atob(String(b64||'').replace(/\s/g,''))))}
+
+function ghUrl(){
+  var path=String(GH.path||'data.json').split('/').map(encodeURIComponent).join('/');
+  return 'https://api.github.com/repos/'+encodeURIComponent(GH.owner)+'/'+encodeURIComponent(GH.repo)+'/contents/'+path;
+}
+function ghErrText(res){
+  var m=(res&&res.data&&res.data.message)||'';
+  if(res.status===401)return 'Token 无效或已过期（401），请重新生成';
+  if(res.status===403)return '没有权限或请求过于频繁（403）'+(m?'：'+m:'');
+  if(res.status===404)return '仓库或文件找不到（404），请检查用户名、仓库名和路径';
+  if(res.status===409)return '数据冲突（409），请重新同步';
+  return 'HTTP '+res.status+(m?'：'+m:'');
+}
+function ghFetch(method,body){
+  var opt={method:method,headers:{
+    'Authorization':'Bearer '+GH.token,
+    'Accept':'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28'
+  }};
+  var url=ghUrl();
+  if(method==='GET')url+='?ref='+encodeURIComponent(GH.branch||'main');
+  if(body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}
+  var ctrl=null,to=null;
+  try{
+    if(typeof AbortController!=='undefined'){ctrl=new AbortController();opt.signal=ctrl.signal;to=setTimeout(function(){ctrl.abort()},20000)}
+  }catch(e){}
+  return fetch(url,opt).then(function(r){
+    if(to)clearTimeout(to);
+    return r.text().then(function(t){
+      var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+      return {ok:r.ok,status:r.status,data:d};
+    });
+  },function(err){
+    if(to)clearTimeout(to);
+    throw new Error(err&&err.name==='AbortError'?'连接超时，请检查网络':(err&&err.message)||'网络错误');
+  });
+}
+function ghPull(){
+  return ghFetch('GET').then(function(res){
+    if(res.status===404)return {empty:true};
+    if(!res.ok)throw new Error(ghErrText(res));
+    var d=res.data;
+    GH.sha=d.sha;
+    var remote=null;
+    try{remote=JSON.parse(b64d(d.content))}catch(e){throw new Error('云端文件内容不是有效数据')}
+    if(!remote||!remote.meta||!Array.isArray(remote.students))throw new Error('云端文件格式不对（可能不是本系统生成的）');
+    remote.records=remote.records||[];remote.archives=remote.archives||[];
+    if(remote.meta)remote.meta.pass=db.meta.pass||remote.meta.pass||null;
+    return {empty:false,data:remote};
+  });
+}
+function ghPut(retry){
+  retry=retry||0;
+  var payload=JSON.parse(JSON.stringify(db));
+  if(payload.meta)payload.meta.pass=null;
+  var json=JSON.stringify(payload);
+  if(json.length>700000&&!GH.sizeWarned){GH.sizeWarned=true;toast('数据已接近云端单文件上限，建议「开始新学期」归档或导出备份')}
+  var body={
+    message:'班级积分更新 '+(db.meta.className||'')+' '+fmtDate(Date.now())+' '+new Date().toTimeString().slice(0,5),
+    content:b64e(json),
+    branch:GH.branch||'main'
+  };
+  if(GH.sha)body.sha=GH.sha;
+  return ghFetch('PUT',body).then(function(res){
+    if(res.ok){
+      if(res.data&&res.data.content)GH.sha=res.data.content.sha;
+      GH.lastSync=Date.now();
+      saveGH();
+      return true;
+    }
+    if((res.status===409||res.status===422)&&retry<2){
+      return ghFetch('GET').then(function(g){
+        GH.sha=(g.ok&&g.data)?g.data.sha:null;
+        return ghPut(retry+1);
+      });
+    }
+    throw new Error(ghErrText(res));
+  });
+}
+function setSync(kind,msg){
+  var b=$('#syncBadge');
+  if(b){
+    var map={wait:['⏳','待同步','warn'],sync:['⏳','同步中','warn'],ok:['☁️','已同步','ok'],err:['⚠️','未同步','err']};
+    var m=map[kind];
+    if(!m){b.hidden=true}
+    else{
+      b.hidden=false;
+      b.className='sync-badge '+m[2];
+      b.innerHTML='<span>'+m[0]+'</span><span class="txt">'+m[1]+'</span>';
+      b.title=msg||('云端：'+m[1]);
+    }
+  }
+  var st=$('#cloudStatus');
+  if(st){
+    if(!GH.enabled){st.innerHTML='<b>未开启云端同步</b>，数据只存在这台电脑。按下面的步骤配置后，手机和电脑就能看到同一份数据。'}
+    else{
+      var lastTxt=GH.lastSync?fmtDate(GH.lastSync)+' '+new Date(GH.lastSync).toTimeString().slice(0,5):'—';
+      var line='已连接 <b>'+esc(GH.owner+'/'+GH.repo)+'</b>（'+esc(GH.branch||'main')+' · '+esc(GH.path||'data.json')+'）<br>上次同步：<b>'+lastTxt+'</b>';
+      if(kind==='err')line+='<br><span class="err-t">同步失败：'+esc(msg||'')+'</span>';
+      else if(kind==='wait'||kind==='sync')line+='<br><span class="muted">正在同步…</span>';
+      st.innerHTML=line;
+    }
+  }
+}
+function schedulePush(){
+  if(!GH.enabled||!GH.token||applyingRemote)return;
+  clearTimeout(syncTimer);
+  setSync('wait');
+  syncTimer=setTimeout(function(){flushPush()},PUSH_DELAY);
+}
+function flushPush(){
+  if(!GH.enabled||!GH.token)return;
+  if(syncBusy){syncPending=true;return}
+  syncBusy=true;setSync('sync');
+  ghPut(0).then(function(){
+    syncBusy=false;setSync('ok');
+    if(syncPending){syncPending=false;clearTimeout(syncTimer);syncTimer=setTimeout(flushPush,1500)}
+  }).catch(function(e){
+    syncBusy=false;
+    setSync('err',e.message);
+    toast('云端同步失败：'+e.message);
+  });
+}
+function ghMetaTime(d){
+  if(!d||!d.meta)return 0;
+  if(d.meta.updatedAt)return d.meta.updatedAt;
+  var hasData=(d.students&&d.students.length)||(d.records&&d.records.length);
+  if(!hasData)return 0;
+  return d.meta.createdAt||0;
+}
+
+function ghAutoSync(){
+  if(!window.__ghOnlineBound){
+    window.__ghOnlineBound=true;
+    window.addEventListener('online',function(){
+      if(GH.enabled&&GH.token&&!syncBusy){toast('网络已恢复，正在同步…');flushPush()}
+    });
+  }
+  if(!GH.enabled||!GH.token)return;
+  setSync('sync');
+  var localStamp=db.meta.updatedAt||0;
+  ghPull().then(function(res){
+    if(res.empty){return ghPut(0).then(function(){setSync('ok')})}
+    var remote=res.data,rt=ghMetaTime(remote),lt=ghMetaTime(db);
+    var localEmpty=!db.students.length&&!db.records.length;
+    if((rt>lt||localEmpty)&&remote.students.length&&(db.meta.updatedAt||0)===localStamp){
+      applyingRemote=true;db=remote;save();applyingRemote=false;
+      render();setSync('ok');
+      toast('已从云端载入最新数据（'+db.students.length+' 名学生）');
+    }else if(lt>rt){
+      return ghPut(0).then(function(){setSync('ok')});
+    }else{
+      setSync('ok');
+    }
+  }).catch(function(e){setSync('err',e.message)});
+}
+function ghEnable(){
+  var owner=$('#ghOwner').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\/.*$/,'');
+  var repoRaw=$('#ghRepo').value.trim();
+  var repo=repoRaw.replace(/^https?:\/\/github\.com\/[^\/]+\//i,'').replace(/\/$/,'').replace(/\s/g,'');
+  var branch=$('#ghBranch').value.trim()||'main';
+  var path=$('#ghPath').value.trim()||'data.json';
+  var token=$('#ghToken').value.trim();
+  if(!owner||!repo){toast('请填写 GitHub 用户名和仓库名');return}
+  if(!token){toast('请填写 Token');return}
+  GH.owner=owner;GH.repo=repo;GH.branch=branch;GH.path=path;GH.token=token;
+  GH.enabled=true;GH.sha=null;
+  saveGH();
+  setSync('sync');
+  ghPull().then(function(res){
+    if(res.empty){
+      return ghPut(0).then(function(){
+        setSync('ok');renderCloudUI();
+        toast('已连接，本地数据已上传到云端');
+      });
+    }
+    var remote=res.data,rt=ghMetaTime(remote),lt=ghMetaTime(db);
+    var localEmpty=!db.students.length&&!db.records.length;
+    if((rt>lt||localEmpty)&&remote.students.length){
+      applyingRemote=true;db=remote;save();applyingRemote=false;
+      render();setSync('ok');renderCloudUI();
+      toast('已连接，并载入了云端的 '+db.students.length+' 名学生');
+    }else{
+      return ghPut(0).then(function(){
+        setSync('ok');renderCloudUI();
+        toast('已连接，本地数据已上传到云端');
+      });
+    }
+  }).catch(function(e){
+    GH.enabled=false;saveGH();setSync('off');renderCloudUI();
+    toast('连接失败：'+e.message);
+  });
+}
+function renderCloudUI(){
+  var tip=document.querySelector('.gate-tip');
+  if(tip)tip.textContent=GH.enabled
+    ? ('数据已同步到你的 GitHub 私有仓库（'+GH.owner+'/'+GH.repo+'）。')
+    : '数据保存在本机浏览器中，建议定期在「设置 → 数据备份」导出备份。';
+  $('#ghOwner').value=GH.owner||'';
+  $('#ghRepo').value=GH.repo||'';
+  $('#ghBranch').value=GH.branch||'main';
+  $('#ghPath').value=GH.path||'data.json';
+  $('#ghToken').value=GH.token||'';
+  $('#cloudOn').hidden=!GH.enabled;
+  if(!GH.enabled)setSync('off');
+}
+function ghPullManual(){
+  confirmBox('将从云端下载数据并覆盖本机当前数据，确定吗？',{ok:'下载并覆盖',danger:true}).then(function(ok){
+    if(!ok)return;
+    setSync('sync');
+    ghPull().then(function(res){
+      if(res.empty){setSync('ok');toast('云端还没有数据文件');return}
+      applyingRemote=true;db=res.data;save();applyingRemote=false;
+      render();setSync('ok');
+      toast('已从云端下载：'+db.students.length+' 名学生');
+    }).catch(function(e){setSync('err',e.message);toast('下载失败：'+e.message)});
+  });
+}
+
+/* ==================== 导出 ==================== */
+function csvText(rows){
+  return '\ufeff'+rows.map(function(r){
+    return r.map(function(c){
+      var s=String(c==null?'':c);
+      return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    }).join(',');
+  }).join('\r\n');
+}
+function download(name,text,type){
+  try{
+    var blob=new Blob([text],{type:type||'text/csv;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}},800);
+    return true;
+  }catch(e){
+    toast('下载失败，请换用 Chrome / Edge 浏览器');
+    return false;
+  }
+}
+function exportSummary(){
+  var sm=scoreMap('all'),tm=scoreMap('today'),wm=scoreMap('week');
+  var rows=[['学号','姓名','状态','学期总分','今日得分','本周得分']];
+  sortByNo(db.students).forEach(function(s){
+    rows.push([s.no||'',s.name,s.active===false?'已停用':'在读',fmtNum(sm[s.id]||0),fmtNum(tm[s.id]||0),fmtNum(wm[s.id]||0)]);
+  });
+  download((db.meta.className||'班级')+'_积分汇总_'+fmtDate(Date.now())+'.csv',csvText(rows));
+  toast('已导出积分汇总');
+}
+function exportRecords(){
+  var rows=[['时间','学号','姓名','变动','理由']];
+  db.records.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(r){
+    var s=findStudent(r.sid);
+    rows.push([fmtDate(r.ts)+' '+new Date(r.ts).toTimeString().slice(0,5),s?(s.no||''):'',s?s.name:'（已删除）',fmtNum(r.delta),r.reason||'']);
+  });
+  download((db.meta.className||'班级')+'_加减分明细_'+fmtDate(Date.now())+'.csv',csvText(rows));
+  toast('已导出加减分明细');
+}
+function exportArchive(){
+  if(!curArc)return;
+  var rows=[['学期','学号','姓名','总分']];
+  (curArc.students||[]).forEach(function(p){
+    rows.push([curArc.name,p.no||'',p.name,fmtNum(curArc.scores[p.id]||0)]);
+  });
+  download(curArc.name+'_归档_'+fmtDate(curArc.end)+'.csv',csvText(rows));
+  toast('已导出归档');
+}
+
+/* ==================== 备份与恢复 ==================== */
+var BACKUP_DAYS=5;
+function dataSizeKB(){
+  try{var s=localStorage.getItem(KEY)||'';return Math.round(s.length/1024*10)/10}catch(e){return 0}
+}
+function doBackup(){
+  var payload={app:'class-points',v:1,exportedAt:Date.now(),className:db.meta.className,data:db};
+  var ok=download((db.meta.className||'班级')+'_备份_'+fmtDate(Date.now())+'.json',
+    JSON.stringify(payload,null,2),'application/json;charset=utf-8');
+  if(!ok)return;
+  db.meta.lastBackupAt=Date.now();
+  save();
+  renderBkStatus();
+  renderBackupTip();
+  toast('备份文件已下载，请存到网盘或微信收藏');
+}
+function renderBkStatus(){
+  var el=$('#bkStatus');
+  if(!el)return;
+  var last=db.meta.lastBackupAt;
+  var days=last?Math.floor((Date.now()-last)/86400000):null;
+  var lastTxt='<span class="warn-t">从未备份</span>';
+  if(last){
+    lastTxt=fmtDate(last)+' '+new Date(last).toTimeString().slice(0,5)+'（'+(days===0?'今天':days+' 天前')+'）';
+    if(days>BACKUP_DAYS)lastTxt='<span class="warn-t">'+lastTxt+'，建议尽快备份</span>';
+  }
+  el.innerHTML='学生 <b>'+db.students.length+'</b> 人（在读 '+activeList().length+' 人）· 记录 <b>'+db.records.length+'</b> 条 · 归档 <b>'+db.archives.length+'</b> 个<br>'
+    +'占用约 <b>'+dataSizeKB()+' KB</b> · 上次备份：'+lastTxt;
+}
+function renderBackupTip(){
+  var tip=$('#bkTip');
+  if(!tip)return;
+  if(!activeList().length||sessionStorage.getItem('cp_bktip_hide')==='1'){tip.hidden=true;return}
+  var last=db.meta.lastBackupAt||db.meta.createdAt||0;
+  var days=Math.floor((Date.now()-last)/86400000);
+  if(days<BACKUP_DAYS){tip.hidden=true;return}
+  tip.hidden=false;
+  $('#bkTipMsg').textContent=db.meta.lastBackupAt
+    ? ('已经 '+days+' 天没有备份了，花 10 秒备份一次，防止数据丢失。')
+    : '还没有备份过数据，建议现在备份一次（电脑重装、清理浏览器都会导致积分丢失）。';
+}
+function restoreFromFile(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var o;
+    try{
+      o=JSON.parse(reader.result);
+    }catch(err){toast('文件格式不对，请选择本系统导出的 .json 备份');return}
+    var d=o&&o.data?o.data:o;
+    if(!d||!d.meta||!Array.isArray(d.students)){
+      toast('这不是本系统的备份文件');return;
+    }
+    var cnt=d.students.length,rec=(d.records||[]).length;
+    confirmBox('备份时间：'+(o.exportedAt?fmtDT(o.exportedAt):'未知')+'\n包含 '+cnt+' 名学生、'+rec+' 条积分记录。\n\n恢复后会覆盖当前全部数据（登录密码保持不变），确定吗？',{ok:'覆盖并恢复',danger:true}).then(function(ok){
+      if(!ok)return;
+      d.v=1;d.records=d.records||[];d.archives=d.archives||[];
+      var keepPass=db.meta.pass;
+      db=d;
+      if(keepPass)db.meta.pass=keepPass;
+      save();
+      if(db.meta.pass)sessionStorage.setItem(UNLOCK_KEY,db.meta.pass);
+      state.sel={};state.q='';
+      var q=$('#q');if(q)q.value='';
+      closeMask($('#modalSet'));
+      render();renderBkStatus();renderBackupTip();
+      toast('已恢复：'+db.students.length+' 名学生、'+db.records.length+' 条记录');
+    });
+  };
+  reader.onerror=function(){toast('读取文件失败')};
+  reader.readAsText(file);
+}
+
+/* ==================== 事件绑定 ==================== */
+function bindApp(){
+  /* 顶部按钮 */
+  $('#btnAdd').onclick=function(){openStudent(null)};
+  $('#btnLog').onclick=function(){renderLog();openMask('#modalLog')};
+  $('#btnSet').onclick=function(){openSettings()};
+
+  /* 搜索 */
+  var qTimer;
+  $('#q').addEventListener('input',function(e){
+    clearTimeout(qTimer);
+    var v=e.target.value;
+    qTimer=setTimeout(function(){state.q=v;renderCards()},120);
+  });
+
+  /* 时间筛选 */
+  $('#seg').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-r]');if(!b)return;
+    state.range=b.dataset.r;
+    $$('#seg button').forEach(function(x){x.classList.toggle('active',x===b)});
+    renderCards();renderHint();
+  });
+
+  /* 全班加减 */
+  $('#allPlus').onclick=function(){classOp(1)};
+  $('#allMinus').onclick=function(){classOp(-1)};
+
+  /* 排行榜切换 */
+  $('#rankSeg').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-k]');if(!b)return;
+    state.rank=b.dataset.k;
+    $$('#rankSeg button').forEach(function(x){x.classList.toggle('active',x===b)});
+    renderRank();
+  });
+
+  /* 卡片区：点击 / 勾选 */
+  $('#cards').addEventListener('click',function(e){
+    var card=e.target.closest('.card');if(!card)return;
+    var sid=card.dataset.id;
+    if(e.target.closest('.pick'))return;
+    if(e.target.closest('.plus')){addScores([sid],1,'');flashCard(sid,1);return}
+    if(e.target.closest('.minus')){addScores([sid],-1,'');flashCard(sid,-1);return}
+    openScore([sid]);
+  });
+  $('#cards').addEventListener('change',function(e){
+    var cb=e.target.closest('input[data-pick]');if(!cb)return;
+    var sid=cb.dataset.pick;
+    if(cb.checked)state.sel[sid]=true;else delete state.sel[sid];
+    var card=cb.closest('.card');
+    if(card)card.classList.toggle('sel',cb.checked);
+    renderBatch();
+  });
+
+  /* 批量条 */
+  $('#bPlus').onclick=function(){batchOp(1)};
+  $('#bMinus').onclick=function(){batchOp(-1)};
+  $('#bCustom').onclick=function(){
+    var ids=Object.keys(state.sel).filter(function(k){return state.sel[k]&&findStudent(k)});
+    if(!ids.length)return;
+    openScore(ids);
+  };
+  $('#bCancel').onclick=function(){state.sel={};renderCards();renderBatch()};
+
+  /* 加减分弹窗 */
+  $('#scoreOk').onclick=submitScore;
+  $('#scoreVal').onkeydown=function(e){if(e.key==='Enter')submitScore()};
+  $('#scoreReason').onkeydown=function(e){if(e.key==='Enter')submitScore()};
+
+  /* 学生弹窗 */
+  $('#stuOk').onclick=submitStudent;
+  $('#stuName').onkeydown=function(e){if(e.key==='Enter')submitStudent()};
+  $('#stuToggle').onclick=function(){
+    stuBatchMode=!stuBatchMode;
+    $('#stuSingle').hidden=stuBatchMode;
+    $('#stuBatch').hidden=!stuBatchMode;
+    $('#stuToggle').textContent=stuBatchMode?'单个添加':'批量粘贴';
+    if(stuBatchMode)setTimeout(function(){$('#stuBatchText').focus()},80);
+  };
+
+  /* 记录撤销 */
+  $('#logBody').addEventListener('click',function(e){
+    var b=e.target.closest('[data-undo]');if(!b)return;
+    undoRecord(b.dataset.undo);
+  });
+
+  /* 设置 tabs */
+  $('#setTabs').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-t]');if(!b)return;
+    $$('#setTabs button').forEach(function(x){x.classList.toggle('active',x===b)});
+    $$('#modalSet .pane').forEach(function(p){p.hidden=true});
+    $('#pane-'+b.dataset.t).hidden=false;
+    if(b.dataset.t==='stu')renderStuList();
+    if(b.dataset.t==='sem')renderSemPane();
+    if(b.dataset.t==='data')renderBkStatus();
+    if(b.dataset.t==='cloud')renderCloudUI();
+    if(b.dataset.t==='gen')fillGen();
+  });
+
+  $('#saveGen').onclick=function(){
+    var name=$('#setClassName').value.trim()||'我的班级';
+    var t=parseFloat($('#setTarget').value);
+    db.meta.className=name;
+    if(isFinite(t)&&t>0)db.meta.target=t;
+    save();render();toast('设置已保存');
+  };
+  $('#savePwd').onclick=function(){
+    var o=$('#pwdOld').value,n=$('#pwdNew').value,n2=$('#pwdNew2').value;
+    if(passHash(o)!==db.meta.pass){toast('原密码不对');return}
+    if(n.length<4){toast('新密码至少 4 位');return}
+    if(n!==n2){toast('两次输入的新密码不一致');return}
+    db.meta.pass=passHash(n);save();
+    sessionStorage.setItem(UNLOCK_KEY,db.meta.pass);
+    $('#pwdOld').value='';$('#pwdNew').value='';$('#pwdNew2').value='';
+    toast('密码已修改');
+  };
+
+  $('#stuAdd').onclick=function(){openStudent(null)};
+  $('#stuList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]');if(!b)return;
+    var id=b.dataset.id,act=b.dataset.act;
+    if(act==='edit')openStudent(id);
+    else if(act==='off'||act==='on')toggleStudent(id);
+    else if(act==='del')deleteStudent(id);
+  });
+
+  $('#btnNewSem').onclick=function(){
+    $('#semName').value=defaultSemName();
+    openMask('#modalSem');
+    setTimeout(function(){$('#semName').select()},120);
+  };
+  $('#semOk').onclick=function(){
+    var name=$('#semName').value.trim()||defaultSemName();
+    closeMask($('#modalSem'));
+    confirmBox('确认开始「'+name+'」？当前积分会归档，全班分数清零。',{ok:'确认开始',danger:false}).then(function(ok){
+      if(!ok)return;
+      startSemester(name);
+      toast('已开始新学期，分数已清零');
+    });
+  };
+  $('#archiveList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-arc]');if(!b)return;
+    viewArchive(b.dataset.arc);
+  });
+  $('#arcExp').onclick=exportArchive;
+
+  $('#btnBackup').onclick=doBackup;
+  $('#bkTipNow').onclick=doBackup;
+  $('#bkTipClose').onclick=function(){$('#bkTip').hidden=true;sessionStorage.setItem('cp_bktip_hide','1')};
+  $('#btnRestore').onclick=function(){$('#restoreFile').click()};
+  $('#restoreFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];
+    e.target.value='';
+    if(f)restoreFromFile(f);
+  });
+  $('#ghTest').onclick=ghEnable;
+  $('#ghPushNow').onclick=function(){
+    if(!GH.enabled){toast('请先开启云端同步');return}
+    confirmBox('把本机数据上传到云端，会覆盖云端原有数据。确定吗？',{ok:'上传覆盖'}).then(function(ok){
+      if(!ok)return;
+      setSync('sync');
+      ghPut(0).then(function(){setSync('ok');toast('已上传到云端')})
+        .catch(function(e){setSync('err',e.message);toast('上传失败：'+e.message)});
+    });
+  };
+  $('#ghPullNow').onclick=ghPullManual;
+  $('#ghOff').onclick=function(){
+    confirmBox('断开后本机不再与云端同步（云端数据不会被删除，可随时重新连接）。确定吗？',{ok:'断开'}).then(function(ok){
+      if(!ok)return;
+      GH.enabled=false;GH.sha=null;saveGH();renderCloudUI();setSync('off');
+      toast('已断开云端同步');
+    });
+  };
+  $('#syncBadge').onclick=function(){openSettings('cloud')};
+  $('#expSum').onclick=exportSummary;
+  $('#expLog').onclick=exportRecords;
+  $('#wipe').onclick=function(){
+    confirmBox('将永久删除全部数据（学生名单、积分、密码、归档），且无法恢复。确定吗？',{ok:'确认清空',danger:true}).then(function(ok){
+      if(!ok)return;
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(UNLOCK_KEY);
+      location.reload();
+    });
+  };
+
+  /* 通用弹窗关闭 */
+  document.addEventListener('click',function(e){
+    var c=e.target.closest('[data-close]');
+    if(c){var m=c.closest('.mask');if(m)m.classList.remove('open')}
+  });
+  $$('.mask').forEach(function(m){
+    m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open')});
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      var opens=$$('.mask.open');
+      if(opens.length)closeMask(opens[opens.length-1]);
+    }
+  });
+}
+function batchOp(delta){
+  var ids=Object.keys(state.sel).filter(function(k){return state.sel[k]&&findStudent(k)});
+  if(!ids.length){toast('请先选择学生');return}
+  addScores(ids,delta,'');
+  toast('已给 '+ids.length+' 人 '+(delta>0?'+':'')+delta+' 分');
+}
+function fillGen(){
+  $('#setClassName').value=db.meta.className||'';
+  $('#setTarget').value=db.meta.target||20;
+}
+function openSettings(tab){
+  tab=tab||'gen';
+  fillGen();renderStuList();renderSemPane();renderBkStatus();renderCloudUI();
+  $$('#setTabs button').forEach(function(x){x.classList.toggle('active',x.dataset.t===tab)});
+  $$('#modalSet .pane').forEach(function(p){p.hidden=p.id!=='pane-'+tab});
+  openMask('#modalSet');
+}
+
+/* ==================== 启动 ==================== */
+var started=false;
+function startApp(){
+  if(started)return;
+  started=true;
+  bindApp();
+  render();
+  renderBackupTip();
+  renderCloudUI();
+  if(GH.enabled)setSync('ok');
+  ghAutoSync();
+}
+db=load();
+loadGH();
+bootGate();
+
+})();
+</script>
+</body>
+</html>
